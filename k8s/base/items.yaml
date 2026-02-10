@@ -1,0 +1,58 @@
+#(public)
+#For local clusters, NodePort is the simplest. In real cloud: use Ingress + LoadBalancer.
+apiVersion: v1
+kind: Service
+metadata:
+  name: items-service
+  namespace: aryon
+  labels:
+    app: items-service
+spec:
+  type: NodePort
+  selector:
+    app: items-service
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      nodePort: 30080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: items-service
+  namespace: aryon
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: items-service
+  template:
+    metadata:
+      labels:
+        app: items-service
+    spec:
+      containers:
+        - name: items-service
+          image: items-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: db-secret
+          env:
+            - name: AUDIT_SERVICE_URL
+              value: http://audit-service:8081
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10

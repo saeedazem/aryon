@@ -1,0 +1,67 @@
+# apiVersion: monitoring.coreos.com/v1
+# kind: ServiceMonitor
+# metadata:
+#   name: items-service
+#   namespace: monitoring
+# spec:
+#   selector:
+#     matchLabels:
+#       app: items-service
+#   namespaceSelector:
+#     matchNames: ["aryon"]
+#   endpoints:
+#     - port: http
+#       path: /metrics
+#       interval: 15s
+# ---
+# apiVersion: monitoring.coreos.com/v1
+# kind: ServiceMonitor
+# metadata:
+#   name: audit-service
+#   namespace: monitoring
+# spec:
+#   selector:
+#     matchLabels:
+#       app: audit-service
+#   namespaceSelector:
+#     matchNames: ["aryon"]
+#   endpoints:
+#     - port: http
+#       path: /metrics
+#       interval: 15s
+
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: items-service
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames: ["aryon"]
+  selector:
+    matchLabels:
+      app: items-service
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: audit-service
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames: ["aryon"]
+  selector:
+    matchLabels:
+      app: audit-service
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

@@ -1,0 +1,31 @@
+#This mounts your provided database/schema.sql into Postgres init scripts.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: aryon
+data:
+  schema.sql: |
+    -- Items table
+    CREATE TABLE IF NOT EXISTS items (
+        id UUID PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        description TEXT,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Create index on created_at for efficient ordering
+    CREATE INDEX IF NOT EXISTS idx_items_created_at ON items(created_at DESC);
+
+    -- Audit logs table
+    CREATE TABLE IF NOT EXISTS audit_logs (
+        id SERIAL PRIMARY KEY,
+        action VARCHAR(100) NOT NULL,
+        details JSONB,
+        timestamp TIMESTAMP NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Create indexes for efficient querying
+    CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON audit_logs(action);
+    CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at DESC);
